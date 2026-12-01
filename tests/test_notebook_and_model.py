@@ -25,9 +25,10 @@ def test_notebook_is_valid_and_uses_uploaded_filename():
         if cell.get("cell_type") == "code"
     ]
     upload_cell = next(source for source in sources if "files.upload()" in source)
-    read_cell = next(source for source in sources if "pd.read_csv" in source)
+    read_cell = next(source for source in sources if "load_car_data" in source)
     assert "uploaded_filename" in upload_cell
     assert "uploaded_filename" in read_cell
+    assert "pd.read_csv" not in read_cell
     assert "used_cars.csv" not in read_cell
 
 
@@ -106,3 +107,14 @@ def test_price_distribution_audit_rejects_empty_or_missing_target():
     with pytest.raises(ValueError, match="No finite prices"):
         summarize_price_distribution(pd.DataFrame({"price": [np.nan, np.inf]}))
 
+
+
+def test_notebook_uses_raw_header_validating_loader():
+    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    sources = [
+        "".join(cell.get("source", []))
+        for cell in notebook["cells"]
+        if cell.get("cell_type") == "code"
+    ]
+    assert any("from src.car_data import load_car_data" in source for source in sources)
+    assert any("df = load_car_data(uploaded_filename)" in source for source in sources)
