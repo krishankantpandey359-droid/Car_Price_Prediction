@@ -41,69 +41,58 @@ The following values are retained from the notebook's earlier saved 80/20 run. T
 
 Random Forest performed better in this saved run, but an R² of 0.1113 indicates weak predictive performance. Do not treat this model as a reliable pricing tool.
 
-## Cross-validation
+## Latest reproducible model evaluation
 
-The notebook compares a median-price baseline, Linear Regression, Random Forest, Extra Trees, and log-target tree variants using five-fold validation on the training split. The 20% holdout is kept separate from model selection. Price-quantile stratification is used for both the initial holdout split and the training-only folds so that low-, middle-, and high-priced listings are represented.
+The latest complete GitHub Actions run on 1 December 2026 executed the notebook from a fresh runner using the public 4,009-row dataset. It executed all 25 code cells successfully. The 80/20 split used random state 42. The 20% holdout remained isolated from model selection and hyperparameter tuning.
 
-Baseline CI results from the pre-tuning 4,009-row source run:
+### Training-only five-fold cross-validation
 
-| Model | CV MAE | CV RMSE | CV R² |
+| Model | Mean CV MAE | Mean CV RMSE | Mean CV R² |
 |---|---:|---:|---:|
+| Tuned Extra Trees | 11,638.73 | 34,357.55 | 0.633 |
 | Extra Trees | 12,977.97 | 35,724.21 | 0.605 |
 | Random Forest | 13,766.35 | 35,919.93 | 0.596 |
-| Extra Trees (log target) | 13,369.42 | 37,750.98 | 0.559 |
-| Random Forest (log target) | 14,301.07 | 38,991.46 | 0.527 |
-| Linear Regression | 19,429.97 | 41,780.55 | 0.449 |
+| Extra Trees (log target) | 13,368.45 | 37,751.08 | 0.559 |
+| Random Forest (log target) | 14,299.91 | 38,991.34 | 0.527 |
+| Linear Regression | 19,429.92 | 41,780.46 | 0.449 |
 | Median baseline | 25,726.46 | 57,059.37 | -0.052 |
 
-Extra Trees has the lowest training-only cross-validation MAE. Its untouched 20% holdout results are:
+### Untouched holdout comparison
 
-- **Holdout MAE:** 18,788.74
-- **Holdout RMSE:** 125,581.22
-- **Holdout R²:** 0.1202
+| Measure | Tuned Extra Trees | Median baseline |
+|---|---:|---:|
+| MAE | 17,500.23 | 32,296.05 |
+| RMSE | 125,183.53 | 135,192.19 |
+| R² | 0.1258 | -0.0196 |
 
-The large CV-to-holdout gap, especially in RMSE and R², indicates weak generalization and sensitivity to the high-price tail. The model is exploratory and is not reliable enough for real vehicle valuation. A later-period or independent-market test is still required.
+The tuned model reduces holdout MAE by 14,795.83 compared with the median baseline. However, its holdout R² of 0.1258 is still weak. The holdout MAE is about 1.50 times the training-only CV MAE, so the generalization gap remains substantial.
 
+### Residual and price-band diagnostics
 
-### Holdout error by actual-price band
+On the untouched 802-row holdout:
+- Mean residual (actual minus predicted): 9,338.14.
+- Median residual: 449.49.
+- Residual standard deviation: 124,834.75.
+- Under-predicted listings: 420.
+- Over-predicted listings: 382.
 
-The executed notebook also groups its untouched holdout predictions into five quantile-based actual-price bands. This is a post-hoc diagnostic only; it does not affect training or model selection.
+The upper actual-price band (approximately 55,799 and above) contains 161 listings and has MAE 60,866.32, RMSE 278,307.68 and WAPE 43.00%. Its maximum observed price is 2,954,083. This high-price tail strongly affects RMSE. Error also rises across the middle bands, so the issue is not limited to one record.
 
-| Actual price band | Listings | Median actual price | MAE | RMSE | WAPE |
-|---|---:|---:|---:|---:|---:|
-| 2,500–15,000 | 166 | 9,995 | 4,617.00 | 5,916.62 | 47.60% |
-| 15,000–25,993.60 | 155 | 19,995 | 6,283.96 | 10,224.71 | 31.23% |
-| 25,993.60–37,930 | 160 | 31,250 | 9,411.14 | 13,407.80 | 29.80% |
-| 37,930–55,799.20 | 160 | 44,998.50 | 11,367.71 | 23,636.35 | 24.83% |
-| 55,799.20–2,954,083 | 161 | 79,999 | 62,133.66 | 278,727.01 | 43.89% |
+### Data-quality audit
 
-The highest-price band has much larger absolute errors. It contains a maximum observed holdout price of 2,954,083, so the RMSE is highly sensitive to this upper tail. However, errors also increase across the middle price bands. The issue is therefore broader than one extreme record. The diagnostic does not prove the high-price values are invalid; do not remove them without checking the source listings.
+- Source and cleaned dataset: 4,009 rows.
+- Invalid target rows removed: 0.
+- Missing or invalid mileage rows: 0.
+- Duplicate source rows: 0.
+- IQR investigation flags: 194 of 3,207 training rows (6.05%) and 54 of 802 holdout rows (6.73%).
 
-The price bands and the fully executed notebook in this table are from the pre-tuning CI run [44714254582](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/44714254582), commit [`0513944cc8c3bd1bd3849f673dfc18675014ec5c`](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/commit/0513944cc8c3bd1bd3849f673dfc18675014ec5c). The added tuning experiment requires its own separately reported CV and holdout metrics; do not reuse these baseline results as tuning results.
+IQR flags are diagnostic markers, not proof of invalid records. No high-price listings were removed or capped to improve model scores.
 
-The workflow uploads the fully executed notebook as the `car-price-executed-notebook` artifact, so the generated tables, residual charts and selected-model feature-importance plot can be inspected. The metrics and price-band diagnostics above are documented from that latest successful run.
+### Reproducibility evidence
 
-The folds are shuffled random splits with a fixed seed and use only the 80% training split. This estimates performance on similar records from the same source. It does not establish performance on a different market, later time period, or independent dataset.
+GitHub Actions run [#46595547152](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/46595547152) executed all 25 notebook code cells, printed the cross-validation and holdout comparisons, and uploaded the executed notebook as the `car-price-executed-notebook` artifact. The original notebook in the repository was not overwritten with generated outputs.
 
-The PR #5 tuning experiment reported training-only CV MAE 11,638.73 and untouched holdout MAE 17,500.23, RMSE 125,183.53, and R² 0.1258 in workflow run [45447961434](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/45447961434). These are results from the proposed PR branch, not the current `main` implementation. The low holdout R² confirms that practical pricing reliability remains weak.
-
-## Training-only Extra Trees hyperparameter tuning
-
-The notebook performs a 12-iteration `RandomizedSearchCV` search for Extra Trees on the training split only, using the same five stratified folds as the candidate comparison. Preprocessing remains inside the pipeline. The untouched 20% holdout is not used for tuning or model selection.
-
-| Measure | Result |
-|---|---:|
-| Tuned Extra Trees mean CV MAE | 11,638.73 |
-| Tuned Extra Trees mean CV RMSE | 34,357.55 |
-| Tuned Extra Trees mean CV R² | 0.633 |
-| Untouched holdout MAE | 17,500.23 |
-| Untouched holdout RMSE | 125,183.53 |
-| Untouched holdout R² | 0.1258 |
-| Holdout/CV MAE ratio | 1.504 |
-
-Selected parameters: 100 trees, `max_features=1.0`, `min_samples_leaf=1`, `min_samples_split=5`, and no maximum depth.
-
-This tuning improved CV MAE compared with the untuned Extra Trees candidate (12,977.97), but holdout R² remains low and the CV-to-holdout gap remains large. It is an exploratory model, not a reliable pricing tool. The upper-price tail contributes to the high RMSE, but high-price records must not be removed without source verification.
+This random split estimates performance on similar records from the same source. It does not establish performance in a later period, another market or an independent dataset. The model remains exploratory and is not a reliable vehicle-pricing tool.
 
 ## Data validation tests
 
