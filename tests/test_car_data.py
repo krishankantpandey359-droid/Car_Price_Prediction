@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.car_data import clean_cars, clean_cars_with_audit, validate_raw_cars
+from src.car_data import clean_cars, clean_cars_with_audit, load_car_data, validate_raw_cars
 
 
 @pytest.fixture
@@ -156,3 +156,34 @@ def test_clean_cars_with_audit_reports_duplicate_rows_without_dropping_them(raw_
     assert audit["input_rows"] == 4
     assert audit["retained_rows"] == 3
     assert audit["duplicate_source_rows"] == 1
+
+
+def test_load_car_data_rejects_duplicate_raw_csv_headers(tmp_path):
+    path = tmp_path / "duplicate_headers.csv"
+    path.write_text(
+        "brand, brand ,model,model_year,milage,fuel_type,engine,transmission,ext_col,int_col,accident,clean_title,price\\n"
+        "Toyota,Other,Camry,2020,25000,Gas,2.5L,Auto,White,Black,None,Yes,20000\\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate column names after trimming"):
+        load_car_data(path)
+
+
+def test_load_car_data_rejects_blank_raw_csv_headers(tmp_path):
+    path = tmp_path / "blank_header.csv"
+    path.write_text(
+        ",model,model_year,milage,fuel_type,engine,transmission,ext_col,int_col,accident,clean_title,price\\n"
+        "Toyota,Camry,2020,25000,Gas,2.5L,Auto,White,Black,None,Yes,20000\\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="blank column names"):
+        load_car_data(path)
+
+
+def test_load_car_data_reads_valid_csv_and_trims_headers(tmp_path, raw_cars):
+    path = tmp_path / "valid.csv"
+    raw_cars.columns = [f" {column} " for column in raw_cars.columns]
+    raw_cars.to_csv(path, index=False)
+    loaded = load_car_data(path)
+    assert loaded.columns.tolist() == raw_cars.columns.str.strip().tolist()
+    assert len(loaded) == len(raw_cars)

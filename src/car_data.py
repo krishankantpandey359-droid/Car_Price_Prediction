@@ -1,6 +1,9 @@
 """Reusable validation and cleaning helpers for the used-car dataset."""
 from __future__ import annotations
 
+import csv
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -8,6 +11,28 @@ REQUIRED_COLUMNS = {
     "brand", "model", "model_year", "milage", "fuel_type", "engine",
     "transmission", "ext_col", "int_col", "accident", "clean_title", "price",
 }
+
+
+def load_car_data(path: str | Path) -> pd.DataFrame:
+    """Read a car CSV after validating its raw header before pandas mangles duplicates."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Car dataset not found: {path}")
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        header = next(csv.reader(handle), [])
+    normalized = [str(name).strip() for name in header]
+    if not normalized:
+        raise ValueError("Car dataset has an empty CSV header.")
+    if any(not name for name in normalized):
+        raise ValueError("Car dataset contains blank column names.")
+    if len(normalized) != len(set(normalized)):
+        duplicates = sorted({name for name in normalized if normalized.count(name) > 1})
+        raise ValueError(f"Car dataset contains duplicate column names after trimming: {duplicates}")
+
+    frame = pd.read_csv(path)
+    frame.columns = [str(column).strip() for column in frame.columns]
+    validate_raw_cars(frame)
+    return frame
 
 
 def validate_raw_cars(frame: pd.DataFrame) -> None:
