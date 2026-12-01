@@ -1,5 +1,10 @@
 # Used Car Price Prediction
 
+## GitHub Actions
+
+[![CI](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/notebook-checks.yml/badge.svg?branch=main)](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/notebook-checks.yml)
+
+
 A reproducible machine-learning project that explores 4,009 used-car listings. It compares a median-price baseline, Linear Regression, Random Forest, Extra Trees, and log-target tree models.
 
 ## Dataset
@@ -153,7 +158,3 @@ GitHub Actions:
 - Compare candidates using the same folds and preprocessing, then validate the selected model on an independent dataset or later time period.
 - Evaluate on a genuinely independent dataset or later time period before making practical pricing claims.
 - Investigate the cross-validation to holdout performance gap, using a chronological or external validation set where available.
-
-## Latest GitHub Actions validation
-
-Latest successful main-branch workflow run verified on 26 November 2026: [GitHub Actions run #45807927834](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/45807927834). This confirms the configured automated checks, not every manual or deployment feature.
