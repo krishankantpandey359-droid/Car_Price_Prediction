@@ -23,7 +23,7 @@ This project uses the public [Used Car Price Prediction Dataset by Taeef Najib o
 8. Compare candidates using shuffled five-fold cross-validation on the training split only.
 9. Run a 12-iteration randomized Extra Trees hyperparameter search using only training data and the same folds.
 10. Select the candidate using training-only CV MAE, then evaluate it once on the untouched 20% holdout set.
-10. Report MAE, RMSE and R² and inspect residuals, predictions and feature importance.
+11. Report MAE, RMSE and R² and inspect residuals, predictions and feature importance.
 
 ## Saved single-split baseline results
 
