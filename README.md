@@ -76,7 +76,7 @@ The highest-price band has much larger absolute errors. It contains a maximum ob
 
 The price bands and the fully executed notebook in this table are from the pre-tuning CI run [44714254582](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/44714254582), commit [`0513944cc8c3bd1bd3849f673dfc18675014ec5c`](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/commit/0513944cc8c3bd1bd3849f673dfc18675014ec5c). The added tuning experiment requires its own separately reported CV and holdout metrics; do not reuse these baseline results as tuning results.
 
-Latest successful main-branch GitHub Actions run verified on 1 December 2026: [run #46624364782](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/46624364782). This confirms the configured automated checks for that commit, not every manual or deployment feature.
+Latest successful main-branch GitHub Actions run verified on 5 December 2026: [run #47532736059](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/47532736059). This confirms the configured automated checks for that commit, not every manual or deployment feature.
 
 The folds are shuffled random splits with a fixed seed and use only the 80% training split. This estimates performance on similar records from the same source. It does not establish performance on a different market, later time period, or independent dataset.
 
