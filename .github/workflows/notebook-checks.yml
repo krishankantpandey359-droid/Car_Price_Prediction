@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   notebook:
@@ -106,3 +106,17 @@ jobs:
           path: /tmp/car-price-notebook/executed.ipynb
           if-no-files-found: error
           retention-days: 14
+
+      - name: Commit executed notebook outputs to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cp "/tmp/car-price-notebook/executed.ipynb" "CodeAlpha_Car_Price_Prediction.ipynb"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "CodeAlpha_Car_Price_Prediction.ipynb"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: save verified notebook execution outputs"
+            git push
+          else
+            echo "Executed notebook outputs are already up to date."
+          fi
