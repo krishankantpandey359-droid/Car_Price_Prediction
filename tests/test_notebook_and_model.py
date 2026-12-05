@@ -61,8 +61,16 @@ def test_car_price_pipeline_trains_and_returns_finite_metrics():
         "car_age": [8, 7, 6, 9, 8, 5, 7, 6, 10, 4, 9, 5],
     })
     target = pd.Series([12000, 15000, 18000, 9000, 11000, 22000, 14000, 19000, 7000, 26000, 8000, 23000])
-    categorical = frame.select_dtypes(include=["object"]).columns.tolist()
-    numeric = frame.select_dtypes(exclude=["object"]).columns.tolist()
+    # Inspect dtype objects directly to avoid Pandas 4's deprecated
+    # implicit handling of string dtypes in select_dtypes("object").
+    numeric = [
+        column for column in frame.columns
+        if pd.api.types.is_numeric_dtype(frame[column].dtype)
+    ]
+    categorical = [
+        column for column in frame.columns
+        if column not in numeric
+    ]
     preprocess = ColumnTransformer([
         ("cat", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")),
                           ("encode", OneHotEncoder(handle_unknown="ignore"))]), categorical),
