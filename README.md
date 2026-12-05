@@ -80,7 +80,7 @@ Latest successful main-branch GitHub Actions run verified on 1 December 2026: [r
 
 The folds are shuffled random splits with a fixed seed and use only the 80% training split. This estimates performance on similar records from the same source. It does not establish performance on a different market, later time period, or independent dataset.
 
-The PR #5 tuning experiment reported training-only CV MAE 11,638.73 and untouched holdout MAE 17,500.23, RMSE 125,183.53, and R² 0.1258 in workflow run [45447961434](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/45447961434). These are results from the proposed PR branch, not the current `main` implementation. The low holdout R² confirms that practical pricing reliability remains weak.
+The tuned metrics below were first recorded in the PR #5 experiment workflow [run 45447961434](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/45447961434). The current `main` notebook now includes the training-only Extra Trees tuning workflow described in the next section. Treat the figures as recorded experiment results, not as a guarantee that every fresh dataset download will reproduce identical values. The low holdout R² confirms that practical pricing reliability remains weak.
 
 ## Training-only Extra Trees hyperparameter tuning
 
@@ -156,4 +156,4 @@ GitHub Actions:
 
 ## Latest GitHub Actions validation
 
-Latest successful main-branch workflow run verified on 26 November 2026: [GitHub Actions run #45807927834](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/45807927834). This confirms the configured automated checks, not every manual or deployment feature.
+Latest successful main-branch workflow run verified on 1 December 2026: [GitHub Actions run #46624364782](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/46624364782). The run executed the reusable data-validation tests, validated notebook structure, downloaded the public dataset, and executed the notebook. This confirms the configured automated checks for that commit, not every manual or deployment feature.
