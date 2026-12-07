@@ -154,6 +154,6 @@ GitHub Actions:
 - Evaluate on a genuinely independent dataset or later time period before making practical pricing claims.
 - Investigate the cross-validation to holdout performance gap, using a chronological or external validation set where available.
 
-## Latest GitHub Actions validation
+## GitHub Actions status
 
-Latest successful main-branch workflow run verified on 1 December 2026: [GitHub Actions run #46624364782](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/46624364782). The run executed the reusable data-validation tests, validated notebook structure, downloaded the public dataset, and executed the notebook. This confirms the configured automated checks for that commit, not every manual or deployment feature.
+For the current workflow status and complete run history, see the [GitHub Actions page](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions). The CI badge near the top of this README links to the project's configured workflow.
