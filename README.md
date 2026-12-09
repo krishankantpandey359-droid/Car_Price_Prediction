@@ -78,7 +78,7 @@ The price bands and the fully executed notebook in this table are from the pre-t
 
 ## GitHub Actions validation
 
-Check the [GitHub Actions workflow history](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/project-checks.yml) for the latest run and its commit. A successful run confirms only the configured automated checks for that commit, not every manual or deployment feature.
+Check the [GitHub Actions workflow history](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/notebook-checks.yml) for the latest run and its commit. A successful run confirms only the configured automated checks for that commit, not every manual or deployment feature.
 
 The folds are shuffled random splits with a fixed seed and use only the 80% training split. This estimates performance on similar records from the same source. It does not establish performance on a different market, later time period, or independent dataset.
 
@@ -156,6 +156,3 @@ GitHub Actions:
 - Evaluate on a genuinely independent dataset or later time period before making practical pricing claims.
 - Investigate the cross-validation to holdout performance gap, using a chronological or external validation set where available.
 
-## GitHub Actions status
-
-For the current workflow status and complete run history, see the [GitHub Actions page](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions). The CI badge near the top of this README links to the project's configured workflow.
