@@ -179,3 +179,92 @@ def summarize_price_distribution(frame: pd.DataFrame, target_column: str = "pric
         "iqr_flagged_percent": float(100 * ((values < lower_fence) | (values > upper_fence)).mean()),
     }
 
+
+
+def summarize_prediction_errors_by_segment(
+    actual,
+    predicted,
+    segment,
+    *,
+    segment_name: str,
+    min_group_size: int = 10,
+    numeric_bins: int = 5,
+) -> pd.DataFrame:
+    """Summarize held-out regression errors across a categorical or numeric segment.
+
+    Numeric segments are split into quantile bands. Categorical segments retain
+    their labels. Small groups are retained and flagged, never silently dropped.
+    This function is for post-hoc diagnostics, not model selection.
+    """
+    if not isinstance(segment_name, str) or not segment_name.strip():
+        raise ValueError("segment_name must be a non-empty string.")
+    for value, name in ((min_group_size, "min_group_size"), (numeric_bins, "numeric_bins")):
+        if (
+            isinstance(value, (bool, np.bool_))
+            or not isinstance(value, (int, np.integer))
+            or value < 1
+        ):
+            raise ValueError(f"{name} must be a positive integer.")
+
+    actual_values = np.asarray(actual, dtype=float).reshape(-1)
+    predicted_values = np.asarray(predicted, dtype=float).reshape(-1)
+    segment_values = pd.Series(segment).reset_index(drop=True)
+
+    if not (len(actual_values) == len(predicted_values) == len(segment_values)):
+        raise ValueError("actual, predicted and segment must have equal lengths.")
+    if len(actual_values) == 0:
+        raise ValueError("At least one holdout observation is required.")
+    if (
+        not np.isfinite(actual_values).all()
+        or not np.isfinite(predicted_values).all()
+    ):
+        raise ValueError("actual and predicted values must be finite.")
+
+    if pd.api.types.is_numeric_dtype(segment_values.dtype):
+        numeric_segment = pd.to_numeric(segment_values, errors="coerce")
+        numeric_values = numeric_segment.to_numpy(dtype=float, na_value=np.nan)
+        finite_mask = np.isfinite(numeric_values)
+        labels = pd.Series("(missing)", index=segment_values.index, dtype="string")
+        finite_values = numeric_segment.loc[finite_mask]
+        unique_count = int(finite_values.nunique())
+        if unique_count == 1:
+            labels.loc[finite_mask] = "All values equal"
+        elif unique_count > 1:
+            bins = min(int(numeric_bins), unique_count)
+            quantiles = pd.qcut(finite_values, q=bins, duplicates="drop")
+            labels.loc[finite_mask] = quantiles.astype(str).astype("string")
+    else:
+        labels = segment_values.astype("string").fillna("(missing)")
+        labels = labels.str.strip().replace("", "(missing)")
+
+    work = pd.DataFrame({
+        segment_name: labels.astype(str),
+        "Actual": actual_values,
+        "Predicted": predicted_values,
+    })
+    work["Absolute Error"] = np.abs(work["Actual"] - work["Predicted"])
+    work["Absolute Percentage Error (%)"] = np.where(
+        work["Actual"] != 0,
+        work["Absolute Error"] / np.abs(work["Actual"]) * 100,
+        np.nan,
+    )
+
+    rows = []
+    for label, group in work.groupby(segment_name, sort=True, dropna=False):
+        denominator = float(np.abs(group["Actual"]).sum())
+        rows.append({
+            segment_name: str(label),
+            "Listings": int(len(group)),
+            "MAE": float(group["Absolute Error"].mean()),
+            "RMSE": float(np.sqrt(np.mean(
+                (group["Actual"] - group["Predicted"]) ** 2
+            ))),
+            "WAPE (%)": (
+                float(100 * group["Absolute Error"].sum() / denominator)
+                if denominator > 0 else np.nan
+            ),
+            "MAPE (%)": float(group["Absolute Percentage Error (%)"].mean()),
+            "Below minimum sample size": bool(len(group) < min_group_size),
+        })
+
+    return pd.DataFrame(rows)
