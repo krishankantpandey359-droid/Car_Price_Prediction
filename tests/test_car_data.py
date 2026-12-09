@@ -187,3 +187,68 @@ def test_load_car_data_reads_valid_csv_and_trims_headers(tmp_path, raw_cars):
     loaded = load_car_data(path)
     assert loaded.columns.tolist() == raw_cars.columns.str.strip().tolist()
     assert len(loaded) == len(raw_cars)
+
+
+
+def test_segment_error_summary_covers_all_holdout_rows_and_flags_small_groups():
+    from src.car_data import summarize_prediction_errors_by_segment
+
+    actual = [100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320]
+    predicted = [90, 125, 130, 150, 190, 205, 210, 250, 250, 270, 290, 350]
+    brand = ["A"] * 10 + ["Rare-1", "Rare-2"]
+
+    summary = summarize_prediction_errors_by_segment(
+        actual, predicted, brand, segment_name="brand", min_group_size=3
+    )
+    assert summary["Listings"].sum() == len(actual)
+    assert set(summary["brand"]) == {"A", "Rare-1", "Rare-2"}
+    assert not summary.loc[summary["brand"] == "A", "Below minimum sample size"].item()
+    assert summary.loc[summary["brand"] == "Rare-1", "Below minimum sample size"].item()
+    assert np.isfinite(summary["MAE"]).all()
+    assert (summary["RMSE"] >= summary["MAE"] - 1e-12).all()
+
+
+def test_segment_error_summary_builds_numeric_quantile_bands():
+    from src.car_data import summarize_prediction_errors_by_segment
+
+    summary = summarize_prediction_errors_by_segment(
+        [100, 110, 120, 130, 140, 150, 160, 170, 180, 190],
+        [90, 115, 125, 120, 145, 145, 165, 160, 185, 200],
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        segment_name="mileage",
+        numeric_bins=5,
+    )
+    assert len(summary) == 5
+    assert summary["Listings"].sum() == 10
+    assert summary["mileage"].str.contains(r"\(|\[").all()
+
+
+def test_segment_error_summary_keeps_missing_numeric_segments_visible():
+    from src.car_data import summarize_prediction_errors_by_segment
+
+    summary = summarize_prediction_errors_by_segment(
+        [100, 120, 140, 160],
+        [95, 125, 135, 150],
+        pd.Series([10.0, 20.0, np.nan, 40.0]),
+        segment_name="mileage",
+        numeric_bins=2,
+    )
+    assert "(missing)" in summary["mileage"].tolist()
+    assert summary["Listings"].sum() == 4
+
+
+@pytest.mark.parametrize(
+    "actual,predicted,segment",
+    [
+        ([1, 2], [1], ["A", "B"]),
+        ([1, np.inf], [1, 2], ["A", "B"]),
+        ([], [], []),
+    ],
+)
+def test_segment_error_summary_rejects_invalid_inputs(actual, predicted, segment):
+    from src.car_data import summarize_prediction_errors_by_segment
+
+    with pytest.raises(ValueError):
+        summarize_prediction_errors_by_segment(
+            actual, predicted, segment, segment_name="test"
+        )
