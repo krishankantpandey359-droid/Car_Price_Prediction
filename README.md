@@ -72,7 +72,7 @@ The executed notebook also groups its untouched holdout predictions into five qu
 | 37,930–55,799.20 | 160 | 44,998.50 | 11,367.71 | 23,636.35 | 24.83% |
 | 55,799.20–2,954,083 | 161 | 79,999 | 62,133.66 | 278,727.01 | 43.89% |
 
-The highest-price band has much larger absolute errors. It contains a maximum observed holdout price of 2,954,083, so the RMSE is highly sensitive to this upper tail. However, errors also increase across the middle price bands. The issue is therefore broader than one extreme record. The diagnostic does not prove the high-price values are invalid; do not remove them without checking the source listings.
+The highest-price band has much larger absolute errors. Holdout errors are also summarized by vehicle age, mileage and brand. Brand groups under ten listings are retained and flagged, so sparse groups are not presented as reliable estimates. It contains a maximum observed holdout price of 2,954,083, so the RMSE is highly sensitive to this upper tail. However, errors also increase across the middle price bands. The issue is therefore broader than one extreme record. The diagnostic does not prove the high-price values are invalid; do not remove them without checking the source listings.
 
 The price bands and the fully executed notebook in this table are from the pre-tuning CI run [44714254582](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/44714254582), commit [`0513944cc8c3bd1bd3849f673dfc18675014ec5c`](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/commit/0513944cc8c3bd1bd3849f673dfc18675014ec5c). The added tuning experiment requires its own separately reported CV and holdout metrics; do not reuse these baseline results as tuning results.
 
