@@ -74,13 +74,15 @@ The executed notebook also groups its untouched holdout predictions into five qu
 
 The highest-price band has much larger absolute errors. It contains a maximum observed holdout price of 2,954,083, so the RMSE is highly sensitive to this upper tail. However, errors also increase across the middle price bands. The issue is therefore broader than one extreme record. The diagnostic does not prove the high-price values are invalid; do not remove them without checking the source listings.
 
-The price bands and the fully executed notebook in this table are from the pre-tuning CI run [44714254582](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/project-checks.yml), commit [`0513944cc8c3bd1bd3849f673dfc18675014ec5c`](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/commit/0513944cc8c3bd1bd3849f673dfc18675014ec5c). The added tuning experiment requires its own separately reported CV and holdout metrics; do not reuse these baseline results as tuning results.
+The price bands and the fully executed notebook in this table are from the pre-tuning CI run [44714254582](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/44714254582), commit [`0513944cc8c3bd1bd3849f673dfc18675014ec5c`](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/commit/0513944cc8c3bd1bd3849f673dfc18675014ec5c). The added tuning experiment requires its own separately reported CV and holdout metrics; do not reuse these baseline results as tuning results.
 
-Latest successful main-branch GitHub Actions run verified on 5 December 2026: [run #47532736059](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/project-checks.yml). This confirms the configured automated checks for that commit, not every manual or deployment feature.
+## GitHub Actions validation
+
+Check the [GitHub Actions workflow history](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/project-checks.yml) for the latest run and its commit. A successful run confirms only the configured automated checks for that commit, not every manual or deployment feature.
 
 The folds are shuffled random splits with a fixed seed and use only the 80% training split. This estimates performance on similar records from the same source. It does not establish performance on a different market, later time period, or independent dataset.
 
-The tuned metrics below were first recorded in the PR #5 experiment workflow [run 45447961434](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/workflows/project-checks.yml). The current `main` notebook now includes the training-only Extra Trees tuning workflow described in the next section. Treat the figures as recorded experiment results, not as a guarantee that every fresh dataset download will reproduce identical values. The low holdout R² confirms that practical pricing reliability remains weak.
+The tuned metrics below were first recorded in the PR #5 experiment workflow [run 45447961434](https://github.com/krishankantpandey359-droid/Car_Price_Prediction/actions/runs/45447961434). The current `main` notebook now includes the training-only Extra Trees tuning workflow described in the next section. Treat the figures as recorded experiment results, not as a guarantee that every fresh dataset download will reproduce identical values. The low holdout R² confirms that practical pricing reliability remains weak.
 
 ## Training-only Extra Trees hyperparameter tuning
 
